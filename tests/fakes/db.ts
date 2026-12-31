@@ -80,6 +80,10 @@ const delegate = (table: Table) => ({
     const row = table.rows.find((item) => matches(item, where));
     return row ? project(table, row, select) : null;
   },
+  findFirst: async ({ where, select }: { where?: Row; select?: Select } = {}) => {
+    const row = table.rows.find((item) => matches(item, where));
+    return row ? project(table, row, select) : null;
+  },
   findMany: async ({
     where,
     orderBy,

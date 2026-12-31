@@ -1,7 +1,12 @@
 const ERRORS = {
   VALIDATION_ERROR: { status: 400, message: "Los datos enviados no son válidos." },
+  UNAUTHENTICATED: { status: 401, message: "Debes iniciar sesión." },
   INVALID_CREDENTIALS: { status: 401, message: "Correo o contraseña incorrectos." },
+  FORBIDDEN: { status: 403, message: "No tienes permiso para esta operación." },
+  PRODUCT_NOT_FOUND: { status: 404, message: "Producto no encontrado." },
+  ORDER_NOT_FOUND: { status: 404, message: "Orden no encontrada." },
   EMAIL_TAKEN: { status: 409, message: "Ese correo ya está registrado." },
+  SLUG_TAKEN: { status: 409, message: "Ese identificador de producto ya existe." },
   SERVER_MISCONFIGURED: { status: 500, message: "El servicio no está configurado correctamente." },
   INTERNAL_ERROR: { status: 500, message: "Se ha producido un error inesperado." },
 } as const;

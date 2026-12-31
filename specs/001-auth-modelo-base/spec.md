@@ -370,17 +370,17 @@ Confirmados por el usuario.
 
 ## Criterios de finalización
 
-- [ ] Cada RF tiene una comprobación asociada que se cumple: prueba automática con dobles o,
+- [x] Cada RF tiene una comprobación asociada que se cumple: prueba automática con dobles o,
       para unicidad, relaciones y concurrencia (RF-02 a RF-05, RF-11, RF-33, RF-61 en lo que
       dependa del almacenamiento), revisión del esquema y la migración.
-- [ ] Cada RNF (RNF-01 a RNF-04) tiene una comprobación registrada que se cumple.
-- [ ] `npm test` ejecuta la suite y pasa con salida literal, sin red ni base de datos.
-- [ ] Lint y compilación pasan con salida literal.
-- [ ] El arranque local (`npm run build` y `npm start`) se completa, con salida literal.
-- [ ] El modelo de datos se puede aplicar a la base PostgreSQL local del usuario mediante una
+- [x] Cada RNF (RNF-01 a RNF-04) tiene una comprobación registrada que se cumple.
+- [x] `npm test` ejecuta la suite y pasa con salida literal, sin red ni base de datos.
+- [x] Lint y compilación pasan con salida literal.
+- [x] El arranque local (`npm run build` y `npm start`) se completa, con salida literal.
+- [x] El modelo de datos se puede aplicar a la base PostgreSQL local del usuario mediante una
       migración generada (comprobación manual, fuera de la suite de pruebas).
-- [ ] Ningún secreto queda versionado, impreso ni expuesto al cliente.
-- [ ] Auditoría del `reviewer` en `APROBADO`, con las zonas críticas señaladas (auth,
+- [x] Ningún secreto queda versionado, impreso ni expuesto al cliente.
+- [x] Auditoría del `reviewer` en `APROBADO`, con las zonas críticas señaladas (auth,
       permisos, esquema y migraciones, secretos).
 
 ## Decisiones delegadas al plan

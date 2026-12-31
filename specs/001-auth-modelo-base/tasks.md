@@ -22,20 +22,20 @@ parar. Detalle en `plan.md`.
     literal), incluidos secreto de 31 y 32 caracteres, caducidad a los 7 días, hash señuelo y
     U+0000 en el correo (400 en registro y login).
 
-- [ ] **T3. Control de acceso y promoción de ADMIN.** RF-22 a RF-25, RF-51 a RF-57
+- [x] **T3. Control de acceso y promoción de ADMIN.** RF-22 a RF-25, RF-51 a RF-57
   - Alcance: `guard`, `src/lib/promote-admin.ts`, `scripts/promote-admin.ts`, script
     `promote-admin`.
   - Hecho cuando: pasan `guard` y `promote-admin` (salida literal) y, contra la base local,
     el comando sale con 0 para una cuenta registrada (dos veces seguidas) y con 1 sin argumento
     y con un correo inexistente (salidas pegadas, sin secretos).
 
-- [ ] **T4. Gestión de productos.** RF-26 a RF-35, RF-43, RF-45, RF-58 a RF-61, RF-63, RF-66,
+- [x] **T4. Gestión de productos.** RF-26 a RF-35, RF-43, RF-45, RF-58 a RF-61, RF-63, RF-66,
   RF-67, RF-72 (productos)
   - Alcance: `src/lib/products.ts`, `/api/products` y `/api/products/[id]`.
   - Hecho cuando: pasa `products` (salida literal), con precedencia 500/401/403/400/404/409,
     máximos, `P2002` a 409 y U+0000 en `name`, `description` y `slug` a 400.
 
-- [ ] **T5. Consulta de órdenes y cierre.** RF-36 a RF-43, RF-46, RF-64 a RF-67
+- [x] **T5. Consulta de órdenes y cierre.** RF-36 a RF-43, RF-46, RF-64 a RF-67
   - Alcance: `src/lib/orders.ts`, `/api/orders` y `/api/orders/[id]`; comprobaciones finales.
   - Hecho cuando: pasa `orders` (salida literal); `npm test`, `npm run lint` y
     `npm run build` en verde con salida literal y las rutas `GET` de la API como dinámicas;
