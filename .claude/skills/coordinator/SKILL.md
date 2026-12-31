@@ -45,11 +45,12 @@ en la herramienta externa: eso lo hace el usuario.
    aprobado».
 4. **Implementación:** delega en `implementer` UNA tarea cada vez. Tras cada tarea, muestra la
    lista de archivos tocados, la salida literal de tests y para. No lances la siguiente sin
-   aprobación.
-5. **Validación y auditoría (obligatoria antes del «listo»):** delega en el subagente
-   `reviewer` para validar RF por RF + auditoría de puntos ciegos (seguridad, fugas, errores,
-   race conditions, SQL/regresiones) + detección de zonas críticas tocadas. Si hay
-   `CAMBIOS NECESARIOS`, vuelve a `implementer` y luego a `reviewer` (máximo 2 vueltas).
+   aprobación. **No lances `reviewer` después de cada tarea individual** (ahorra tokens y
+   tiempo); el `reviewer` corre una sola vez al cerrar todas las tareas de la spec.
+5. **Validación y auditoría (una sola vez al final de la spec, antes del «listo»):** delega en
+   el subagente `reviewer` para validar RF por RF + auditoría de puntos ciegos (seguridad,
+   fugas, errores, race conditions, SQL/regresiones) + detección de zonas críticas tocadas. Si
+   hay `CAMBIOS NECESARIOS`, vuelve a `implementer` y luego a `reviewer` (máximo 2 vueltas).
 6. **Cierre mínimo con evidencia (antes de decir «listo para probar»):**
    Cuando el `reviewer` dé `APROBADO`, entrega SIEMPRE este resumen ejecutivo breve (~5 líneas)
    para que el usuario no tenga que leer diffs masivos:
