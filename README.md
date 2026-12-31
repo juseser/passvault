@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PassVault
 
-## Getting Started
+Plataforma Full-Stack para la venta y gestión de pases y recursos digitales, construida con **Next.js 16 (App Router)**, **TypeScript estricto**, **Prisma + PostgreSQL**, **Zod**, **Stripe** y **Vitest**, siguiendo la metodología **Spec-Driven Development (SDD)** con **Claude Code**.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack tecnológico
+
+| Capa | Tecnología |
+|---|---|
+| **Framework** | Next.js `16.5` (App Router, Turbopack) + React `19` |
+| **Lenguaje** | TypeScript `5` (modo estricto, sin `any`) |
+| **Estilos** | Tailwind CSS `4` |
+| **Base de datos y ORM** | PostgreSQL + Prisma `6` (cliente generado en `src/generated/prisma`) |
+| **Validación** | Zod `4` |
+| **Pagos** | Stripe (`stripe` SDK) |
+| **Testing** | Vitest `5` (pruebas unitarias y de integración 100% herméticas) |
+| **Calidad** | ESLint `10` (`eslint-config-next`) |
+
+---
+
+## Arquitectura
+
+Separación de responsabilidades estilo **MVC adaptado a Next.js App Router**:
+
+```text
+├── prisma/                  # Esquema y migraciones de PostgreSQL
+├── scripts/                 # Comandos locales (ej. promoción de ADMIN)
+├── specs/                   # Especificaciones SDD (spec.md, plan.md, tasks.md)
+├── src/
+│   ├── app/api/             # Controllers: rutas REST validadas con Zod
+│   ├── lib/                 # Models y dominio: auth, productos, órdenes, errores HTTP
+│   └── generated/prisma/    # Cliente generado por Prisma
+├── tests/                   # Suite hermética en Vitest (sin red ni BD real)
+├── .claude/                 # Configuración SDD para Claude Code (rules, agents, skills)
+├── AGENTS.md                # Convenciones, stack y zonas críticas
+├── CLAUDE.md                # Entrada principal para Claude Code (@AGENTS.md)
+└── docs/constitution.md     # Principios técnicos del proyecto
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estado y roadmap por specs
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- [x] **Spec 001 — Modelo base, autenticación y control de acceso** (`specs/001-auth-modelo-base/`)
+  - Modelo de datos en Prisma (`User` con roles `USER` / `ADMIN`, `Product` y `Order` con campos reservados para Stripe y soft-delete).
+  - Registro, inicio y cierre de sesión con `node:crypto` (`scrypt` con sal y cookies firmadas).
+  - Comando local idempotente para promover el primer `ADMIN` (`npm run promote-admin`).
+  - API de gestión de productos protegida por rol `ADMIN` y consulta de órdenes con aislamiento estricto por usuario (anti-IDOR).
+  - Suite de **197 tests herméticos** en Vitest, `eslint` y `next build` en verde.
+- [ ] **Spec 002 — Pagos con Stripe Checkout y webhooks idempotentes** *(en progreso)*
+- [ ] **Spec 003 — Interfaz web (Catálogo, Auth, Mis compras / Admin) y borrado lógico (soft-delete)** *(planificada)*
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Endpoints disponibles (Spec 001)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `POST` | `/api/auth/register` | Público | Registra cuenta (`USER`) con correo normalizado y contraseña hasheada |
+| `POST` | `/api/auth/login` | Público | Valida credenciales y emite cookie de sesión firmada |
+| `POST` | `/api/auth/logout` | Público | Limpia la cookie de sesión |
+| `GET` | `/api/products` | `ADMIN` | Lista productos ordenados del más reciente al más antiguo |
+| `POST` | `/api/products` | `ADMIN` | Crea un producto validado con Zod |
+| `PATCH` | `/api/products/[id]` | `ADMIN` | Edita o activa/desactiva un producto existente |
+| `GET` | `/api/orders` | Autenticado | Lista solo las órdenes del usuario (`USER`) o todas (`ADMIN`) |
+| `GET` | `/api/orders/[id]` | Autenticado | Detalle de orden con aislamiento anti-IDOR (`404` si es ajena) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Instalación y ejecución local
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 1. Instalar dependencias
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+```
+
+### 2. Configurar variables de entorno
+
+Crea un archivo `.env` en la raíz con:
+
+```env
+DATABASE_URL="postgresql://usuario:clave@localhost:5432/passvault"
+AUTH_SECRET="cadena-aleatoria-de-al-menos-32-caracteres"
+```
+
+*(Para la Spec 002 se añadirán `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` en modo test.)*
+
+### 3. Aplicar migraciones y generar cliente Prisma
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
+### 4. Comandos principales
+
+```bash
+npm run dev                              # Servidor de desarrollo (Next.js Turbopack)
+npm test                                 # Suite completa en Vitest (hermética)
+npm run lint                             # Verificación con ESLint
+npm run build                            # Build de producción y chequeo de tipos
+npm start                                # Arranque en producción local
+npm run promote-admin -- correo@dom.com  # Promover una cuenta registrada a ADMIN
+```
+
+---
+
+## Metodología de desarrollo (SDD + Claude Code)
+
+El proyecto se desarrolla con **Spec-Driven Development** (especificaciones en formato **EARS**, plan técnico, tareas ordenadas con TDD y auditoría independiente de seguridad/regresiones antes de cerrar cada spec):
+
+- Roles definidos en `.claude/agents/`: `planner`, `implementer` y `reviewer` (solo lectura).
+- Flujo orquestado por `.claude/skills/coordinator/SKILL.md` con puertas de aprobación humana y cierre mínimo con evidencia.
+- Revisión enfocada en **zonas críticas**: autenticación y permisos, pagos/Stripe, migraciones/borrados en base de datos y manejo de variables de entorno.
