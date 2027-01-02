@@ -1,5 +1,6 @@
 const ERRORS = {
   VALIDATION_ERROR: { status: 400, message: "Los datos enviados no son válidos." },
+  INVALID_WEBHOOK_SIGNATURE: { status: 400, message: "La firma del webhook no es válida." },
   UNAUTHENTICATED: { status: 401, message: "Debes iniciar sesión." },
   INVALID_CREDENTIALS: { status: 401, message: "Correo o contraseña incorrectos." },
   FORBIDDEN: { status: 403, message: "No tienes permiso para esta operación." },

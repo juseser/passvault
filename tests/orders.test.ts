@@ -61,8 +61,8 @@ const seedOrder = async (data: {
   productId: string;
   amountCents: number;
   status?: "PENDING" | "PAID" | "CANCELED";
-  stripeSessionId?: string | null;
-  stripeEventId?: string | null;
+  paymentReference?: string | null;
+  wompiTransactionId?: string | null;
 }) =>
   db.order.create({
     data: {
@@ -70,8 +70,8 @@ const seedOrder = async (data: {
       productId: data.productId,
       amountCents: data.amountCents,
       status: data.status ?? "PENDING",
-      stripeSessionId: data.stripeSessionId ?? null,
-      stripeEventId: data.stripeEventId ?? null,
+      paymentReference: data.paymentReference ?? null,
+      wompiTransactionId: data.wompiTransactionId ?? null,
     },
   });
 
@@ -142,7 +142,7 @@ describe("GET /api/orders", () => {
     });
   });
 
-  it("RF-36, RF-46 y RF-64: USER recibe solo sus órdenes, de más reciente a más antigua, sin userEmail ni campos Stripe", async () => {
+  it("RF-36, RF-46, RF-64 y RF-11 (Spec 002): USER recibe solo sus órdenes, de más reciente a más antigua, sin userEmail ni campos Wompi", async () => {
     const alice = await createAccount("alice@ejemplo.com", "USER");
     const bob = await createAccount("bob@ejemplo.com", "USER");
     const passA = await seedProduct("Pase A", "pase-a", 1000);
@@ -153,8 +153,8 @@ describe("GET /api/orders", () => {
       productId: passA.id,
       amountCents: 1000,
       status: "PAID",
-      stripeSessionId: "cs_test_1",
-      stripeEventId: "evt_test_1",
+      paymentReference: "pv_test_1",
+      wompiTransactionId: "tx_test_1",
     });
     vi.setSystemTime(new Date(START.getTime() + 1000));
     await seedOrder({
@@ -162,8 +162,8 @@ describe("GET /api/orders", () => {
       productId: passB.id,
       amountCents: 2000,
       status: "PENDING",
-      stripeSessionId: "cs_test_2",
-      stripeEventId: "evt_test_2",
+      paymentReference: "pv_test_2",
+      wompiTransactionId: "tx_test_2",
     });
     vi.setSystemTime(new Date(START.getTime() + 2000));
     const aliceNew = await seedOrder({
@@ -191,8 +191,8 @@ describe("GET /api/orders", () => {
     for (const order of body.orders) {
       expect(Object.keys(order).sort()).toStrictEqual(USER_ORDER_KEYS);
       expect(order).not.toHaveProperty("userEmail");
-      expect(order).not.toHaveProperty("stripeSessionId");
-      expect(order).not.toHaveProperty("stripeEventId");
+      expect(order).not.toHaveProperty("paymentReference");
+      expect(order).not.toHaveProperty("wompiTransactionId");
     }
   });
 
@@ -220,7 +220,7 @@ describe("GET /api/orders", () => {
     expect(body.orders.map((o) => o.id)).toStrictEqual([aliceOrder.id]);
   });
 
-  it("RF-38, RF-46, RF-64 y RF-65: ADMIN recibe todas las órdenes de más reciente a más antigua con userEmail y sin campos Stripe", async () => {
+  it("RF-38, RF-46, RF-64, RF-65 y RF-11 (Spec 002): ADMIN recibe todas las órdenes de más reciente a más antigua con userEmail y sin campos Wompi", async () => {
     const admin = await createAccount("admin@ejemplo.com", "ADMIN");
     const alice = await createAccount("alice@ejemplo.com", "USER");
     const bob = await createAccount("bob@ejemplo.com", "USER");
@@ -232,8 +232,8 @@ describe("GET /api/orders", () => {
       productId: passA.id,
       amountCents: 1000,
       status: "PAID",
-      stripeSessionId: "cs_test_admin_1",
-      stripeEventId: "evt_test_admin_1",
+      paymentReference: "pv_test_admin_1",
+      wompiTransactionId: "tx_test_admin_1",
     });
     vi.setSystemTime(new Date(START.getTime() + 1000));
     const second = await seedOrder({
@@ -241,8 +241,8 @@ describe("GET /api/orders", () => {
       productId: passB.id,
       amountCents: 3500,
       status: "PENDING",
-      stripeSessionId: "cs_test_admin_2",
-      stripeEventId: "evt_test_admin_2",
+      paymentReference: "pv_test_admin_2",
+      wompiTransactionId: "tx_test_admin_2",
     });
 
     const response = await listOrdersHandler(ordersRequest("/api/orders", admin.token));
@@ -264,8 +264,8 @@ describe("GET /api/orders", () => {
     expect(body.orders[1]?.userEmail).toBe("alice@ejemplo.com");
     for (const order of body.orders) {
       expect(Object.keys(order).sort()).toStrictEqual(ADMIN_ORDER_KEYS);
-      expect(order).not.toHaveProperty("stripeSessionId");
-      expect(order).not.toHaveProperty("stripeEventId");
+      expect(order).not.toHaveProperty("paymentReference");
+      expect(order).not.toHaveProperty("wompiTransactionId");
     }
   });
 
@@ -327,7 +327,7 @@ describe("GET /api/orders/[id]", () => {
     }
   });
 
-  it("RF-37, RF-46 y RF-64: USER obtiene 200 para una orden propia sin userEmail ni campos Stripe", async () => {
+  it("RF-37, RF-46, RF-64 y RF-11 (Spec 002): USER obtiene 200 para una orden propia sin userEmail ni campos Wompi", async () => {
     const alice = await createAccount("alice@ejemplo.com", "USER");
     const pass = await seedProduct("Pase Pro", "pase-pro", 4900);
     const order = await seedOrder({
@@ -335,8 +335,8 @@ describe("GET /api/orders/[id]", () => {
       productId: pass.id,
       amountCents: 4900,
       status: "PAID",
-      stripeSessionId: "cs_test_own",
-      stripeEventId: "evt_test_own",
+      paymentReference: "pv_test_own",
+      wompiTransactionId: "tx_test_own",
     });
 
     const response = await getOrder(order.id, alice.token);
@@ -355,8 +355,8 @@ describe("GET /api/orders/[id]", () => {
       updatedAt: order.updatedAt.toISOString(),
     });
     expect(body.order).not.toHaveProperty("userEmail");
-    expect(body.order).not.toHaveProperty("stripeSessionId");
-    expect(body.order).not.toHaveProperty("stripeEventId");
+    expect(body.order).not.toHaveProperty("paymentReference");
+    expect(body.order).not.toHaveProperty("wompiTransactionId");
   });
 
   it("RF-40 y RF-41: USER obtiene 404 ORDER_NOT_FOUND para una orden ajena, idéntico al de una inexistente", async () => {
@@ -384,7 +384,7 @@ describe("GET /api/orders/[id]", () => {
     expect(foreignBody).toStrictEqual(missingBody);
   });
 
-  it("RF-39, RF-46, RF-64 y RF-65: ADMIN obtiene 200 para cualquier orden con userEmail y sin campos Stripe", async () => {
+  it("RF-39, RF-46, RF-64, RF-65 y RF-11 (Spec 002): ADMIN obtiene 200 para cualquier orden con userEmail y sin campos Wompi", async () => {
     const admin = await createAccount("admin@ejemplo.com", "ADMIN");
     const bob = await createAccount("bob@ejemplo.com", "USER");
     const pass = await seedProduct("Pase VIP", "pase-vip", 9900);
@@ -393,8 +393,8 @@ describe("GET /api/orders/[id]", () => {
       productId: pass.id,
       amountCents: 9900,
       status: "PAID",
-      stripeSessionId: "cs_test_vip",
-      stripeEventId: "evt_test_vip",
+      paymentReference: "pv_test_vip",
+      wompiTransactionId: "tx_test_vip",
     });
 
     const response = await getOrder(bobOrder.id, admin.token);
@@ -413,8 +413,8 @@ describe("GET /api/orders/[id]", () => {
       createdAt: bobOrder.createdAt.toISOString(),
       updatedAt: bobOrder.updatedAt.toISOString(),
     });
-    expect(body.order).not.toHaveProperty("stripeSessionId");
-    expect(body.order).not.toHaveProperty("stripeEventId");
+    expect(body.order).not.toHaveProperty("paymentReference");
+    expect(body.order).not.toHaveProperty("wompiTransactionId");
   });
 
   it("RF-67 y RF-41: id mal formado y orden inexistente responden 404 ORDER_NOT_FOUND", async () => {

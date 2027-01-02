@@ -22,8 +22,8 @@ const createTable = (
 const users = createTable({ role: "USER" }, ["email"]);
 const products = createTable({ active: false, deletedAt: null }, ["slug"]);
 const orders = createTable(
-  { status: "PENDING", stripeSessionId: null, stripeEventId: null },
-  ["stripeSessionId", "stripeEventId"],
+  { status: "PENDING", paymentReference: null, wompiTransactionId: null },
+  ["paymentReference", "wompiTransactionId"],
   {
     user: { table: () => users, key: "userId" },
     product: { table: () => products, key: "productId" },
@@ -53,11 +53,12 @@ const project = (table: Table, row: Row, select?: Select): Row => {
   );
 };
 
-const assertUnique = (table: Table, candidate: Row, current?: Row): void => {
+const assertUnique = (table: Table, candidate: Row, current?: Row, rows = table.rows): void => {
   const repeated = table.unique.some(
     (field) =>
       candidate[field] !== null &&
-      table.rows.some((row) => row !== current && row[field] === candidate[field]),
+      candidate[field] !== undefined &&
+      rows.some((row) => row !== current && row[field] === candidate[field]),
   );
   if (repeated) throw dbError("P2002");
 };
@@ -104,6 +105,28 @@ const delegate = (table: Table) => ({
     assertUnique(table, next, row);
     Object.assign(row, next);
     return project(table, row, select);
+  },
+  updateMany: async ({ where, data }: { where?: Row; data: Row }) => {
+    const targets = table.rows.filter((row) => matches(row, where));
+    if (targets.length === 0) return { count: 0 };
+    const now = new Date();
+    const updates = defined(data);
+    const staged = targets.map((row) => ({
+      row,
+      next: { ...row, updatedAt: now, ...updates },
+    }));
+    const targetSet = new Set(targets);
+    const projected = [
+      ...table.rows.filter((row) => !targetSet.has(row)),
+      ...staged.map((item) => item.next),
+    ];
+    for (const { next } of staged) {
+      assertUnique(table, next, next, projected);
+    }
+    for (const { row, next } of staged) {
+      Object.assign(row, next);
+    }
+    return { count: staged.length };
   },
 });
 

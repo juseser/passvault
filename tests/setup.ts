@@ -13,7 +13,9 @@ globalThis.fetch = async () => blockNetwork();
 
 delete process.env.DATABASE_URL;
 delete process.env.AUTH_SECRET;
-delete process.env.STRIPE_SECRET_KEY;
-delete process.env.STRIPE_WEBHOOK_SECRET;
+delete process.env.WOMPI_PUBLIC_KEY;
+delete process.env.WOMPI_INTEGRITY_SECRET;
+delete process.env.WOMPI_EVENTS_SECRET;
+delete process.env.WOMPI_PRIVATE_KEY;
 
 beforeEach(resetDb);

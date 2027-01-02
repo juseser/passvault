@@ -30,10 +30,20 @@ describe("esquema Prisma", () => {
     expect(order).toMatch(/product Product @relation\(fields: \[productId\], references: \[id\], onDelete: Restrict\)/);
   });
 
-  it("RF-04 y RF-05: los identificadores de Stripe son opcionales y únicos", () => {
+  it("RF-01 (Spec 002): los identificadores de Wompi son opcionales y únicos y no quedan campos de Stripe", () => {
     const order = block("model", "Order");
-    expect(order).toMatch(/^ ?stripeSessionId String\? @unique$/m);
-    expect(order).toMatch(/^ ?stripeEventId String\? @unique$/m);
+    expect(order).toMatch(/^ ?paymentReference String\? @unique$/m);
+    expect(order).toMatch(/^ ?wompiTransactionId String\? @unique$/m);
+    expect(schema).not.toMatch(/stripe/i);
+  });
+
+  it("RNF-04 (Spec 002): package.json no incluye dependencia de stripe", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    expect(pkg.dependencies?.stripe).toBeUndefined();
+    expect(pkg.devDependencies?.stripe).toBeUndefined();
   });
 
   it("declara correo y slug únicos, valores por defecto e índices de órdenes", () => {
@@ -67,8 +77,8 @@ describe("migración generada", () => {
   it.each([
     ["User", "email"],
     ["Product", "slug"],
-    ["Order", "stripeSessionId"],
-    ["Order", "stripeEventId"],
+    ["Order", "paymentReference"],
+    ["Order", "wompiTransactionId"],
   ])("crea el índice único de %s.%s", (table, column) => {
     expect(sql).toContain(`CREATE UNIQUE INDEX "${table}_${column}_key" ON "${table}"("${column}")`);
   });

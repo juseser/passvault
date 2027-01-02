@@ -43,17 +43,20 @@ Separación de responsabilidades estilo **MVC adaptado a Next.js App Router**:
 ## Estado y roadmap por specs
 
 - [x] **Spec 001 — Modelo base, autenticación y control de acceso** (`specs/001-auth-modelo-base/`)
-  - Modelo de datos en Prisma (`User` con roles `USER` / `ADMIN`, `Product` y `Order` con campos reservados para Stripe y soft-delete).
+  - Modelo de datos en Prisma (`User` con roles `USER` / `ADMIN`, `Product` y `Order` con relación `RESTRICT` y campo `deletedAt` para soft-delete).
   - Registro, inicio y cierre de sesión con `node:crypto` (`scrypt` con sal y cookies firmadas).
   - Comando local idempotente para promover el primer `ADMIN` (`npm run promote-admin`).
   - API de gestión de productos protegida por rol `ADMIN` y consulta de órdenes con aislamiento estricto por usuario (anti-IDOR).
-  - Suite de **197 tests herméticos** en Vitest, `eslint` y `next build` en verde.
-- [ ] **Spec 002 — Pagos con Wompi (Web Checkout + webhooks idempotentes en COP)** *(en progreso)*
+- [x] **Spec 002 — Pagos con Wompi Colombia (Web Checkout + webhooks idempotentes en `COP`)** (`specs/002-pagos-wompi/`)
+  - Esquema `Order` actualizado para Wompi (`paymentReference` y `wompiTransactionId` únicos; dependencia `stripe` retirada).
+  - Creación de órdenes `PENDING` en pesos colombianos (`COP`) con firma de integridad SHA-256 (`node:crypto`) y URL firmada de Web Checkout (`POST /api/checkout`).
+  - Recepción de webhooks `transaction.updated` (`POST /api/webhooks/wompi`) con verificación dinámica de firma SHA-256 (`timingSafeEqual`), transiciones atómicas (`PENDING` → `PAID` / `FAILED`) e idempotencia ante reenvíos.
+  - Suite actual de **250/250 tests herméticos** en Vitest, `eslint`, `next build` y verificación E2E contra PostgreSQL local en verde.
 - [ ] **Spec 003 — Interfaz web (Catálogo, Auth, Mis compras / Admin) y borrado lógico (soft-delete)** *(planificada)*
 
 ---
 
-## Endpoints disponibles (Spec 001)
+## Endpoints disponibles (Spec 001 y Spec 002)
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
@@ -63,6 +66,8 @@ Separación de responsabilidades estilo **MVC adaptado a Next.js App Router**:
 | `GET` | `/api/products` | `ADMIN` | Lista productos ordenados del más reciente al más antiguo |
 | `POST` | `/api/products` | `ADMIN` | Crea un producto validado con Zod |
 | `PATCH` | `/api/products/[id]` | `ADMIN` | Edita o activa/desactiva un producto existente |
+| `POST` | `/api/checkout` | Autenticado | Crea orden `PENDING` en `COP` y devuelve URL firmada de Wompi Web Checkout |
+| `POST` | `/api/webhooks/wompi` | Webhook firmado | Verifica firma SHA-256 de Wompi y actualiza la orden (`PAID`/`FAILED`) de forma idempotente |
 | `GET` | `/api/orders` | Autenticado | Lista solo las órdenes del usuario (`USER`) o todas (`ADMIN`) |
 | `GET` | `/api/orders/[id]` | Autenticado | Detalle de orden con aislamiento anti-IDOR (`404` si es ajena) |
 
@@ -78,14 +83,21 @@ npm install
 
 ### 2. Configurar variables de entorno
 
-Crea un archivo `.env` en la raíz con:
+Crea un archivo `.env` en la raíz definiendo las siguientes variables (moneda `COP` para Wompi Colombia):
 
 ```env
 DATABASE_URL="postgresql://usuario:clave@localhost:5432/passvault"
 AUTH_SECRET="cadena-aleatoria-de-al-menos-32-caracteres"
+WOMPI_PUBLIC_KEY=""
+WOMPI_INTEGRITY_SECRET=""
+WOMPI_EVENTS_SECRET=""
 ```
 
-*(Para la Spec 002 se añadirán `WOMPI_PUBLIC_KEY`, `WOMPI_INTEGRITY_SECRET` y `WOMPI_EVENTS_SECRET` en modo Sandbox.)*
+- `DATABASE_URL`: cadena de conexión a PostgreSQL.
+- `AUTH_SECRET`: secreto de servidor para firmar cookies de sesión (mínimo 32 caracteres).
+- `WOMPI_PUBLIC_KEY`: llave pública de Wompi Colombia (Sandbox o Producción) usada en Web Checkout (`COP`).
+- `WOMPI_INTEGRITY_SECRET`: secreto de servidor para calcular la firma de integridad SHA-256 del checkout.
+- `WOMPI_EVENTS_SECRET`: secreto de servidor para verificar el checksum SHA-256 de los webhooks `transaction.updated`.
 
 ### 3. Aplicar migraciones y generar cliente Prisma
 

@@ -66,6 +66,35 @@ export const updateProductSchema = z
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 
+const wompiTimestampSchema = z.union([z.number().finite(), z.string().min(1)]);
+
+export const checkoutSchema = z.object({
+  productId: z.string().max(36, { abort: true }).regex(UUID_PATTERN),
+});
+
+export const wompiWebhookEnvelopeSchema = z.object({
+  event: z.string().min(1),
+  data: z.record(z.string(), z.unknown()),
+  timestamp: wompiTimestampSchema.optional(),
+  signature: z.object({
+    properties: z.array(z.string().min(1)),
+    checksum: z.string().optional(),
+    timestamp: wompiTimestampSchema.optional(),
+  }),
+});
+
+export const wompiTransactionSchema = z.object({
+  id: z.string().min(1),
+  reference: z.string().min(1),
+  status: z.string().min(1),
+  amount_in_cents: z.number().int().nonnegative().optional(),
+  currency: z.string().min(1).optional(),
+});
+
+export type CheckoutInput = z.infer<typeof checkoutSchema>;
+export type WompiWebhookEnvelope = z.infer<typeof wompiWebhookEnvelopeSchema>;
+export type WompiTransaction = z.infer<typeof wompiTransactionSchema>;
+
 /** `null` si el cuerpo no es JSON o no cumple el esquema. */
 export const parseBody = async <T>(request: Request, schema: z.ZodType<T>): Promise<T | null> => {
   const body: unknown = await request.json().catch(() => undefined);
