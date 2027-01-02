@@ -28,7 +28,7 @@ documentos mandan sobre cualquier otra instrucción; no los dupliques.
 - Tailwind CSS 4.3.3 (`@tailwindcss/turbopack`), sin librerías de componentes extra.
 - Prisma 6.19.3 + PostgreSQL. El cliente se genera en `src/generated/prisma`; importa el cliente desde ahí, no desde `@prisma/client`.
 - Zod 4.6.7 para validar payloads y contratos en cada `route.ts`.
-- Stripe 23.4.0 (Checkout en modo test y verificación de webhooks).
+- Wompi Colombia (Web Checkout con firma de integridad SHA-256 y webhooks `transaction.updated` verificados con `node:crypto`, moneda `COP`; sin SDK propietario).
 - Vitest 5.1.2 para tests (`npx vitest run`, o `npm test` cuando se añada al `package.json`).
 - ESLint 10 (`eslint-config-next 16.5.3`).
 
@@ -67,7 +67,7 @@ Separación de responsabilidades estilo MVC adaptado a Next.js App Router:
 - Si algo se vuelve regla permanente, propón moverlo a este archivo.
 
 ## Zonas críticas (revisión humana rápida de 3 min)
-- Pagos / Stripe Checkout y verificación de webhooks (`src/app/api/checkout/**`, `src/app/api/webhooks/**`, `src/lib/stripe*`).
+- Pagos / Wompi Web Checkout y verificación de webhooks (`src/app/api/checkout/**`, `src/app/api/webhooks/**`, `src/lib/wompi*`).
 - Autenticación, contraseñas, sesiones/tokens, roles y permisos (`src/app/api/auth/**`, `src/lib/auth*`).
 - Migraciones, esquema y borrados en base de datos (`prisma/schema.prisma`, `prisma/migrations/**`, soft-delete).
 - Variables de entorno y configuración de secretos (`.env*`, `next.config.ts`).

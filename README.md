@@ -1,6 +1,6 @@
 # PassVault
 
-Plataforma Full-Stack para la venta y gestión de pases y recursos digitales, construida con **Next.js 16 (App Router)**, **TypeScript estricto**, **Prisma + PostgreSQL**, **Zod**, **Stripe** y **Vitest**, siguiendo la metodología **Spec-Driven Development (SDD)** con **Claude Code**.
+Plataforma Full-Stack para la venta y gestión de pases y recursos digitales, construida con **Next.js 16 (App Router)**, **TypeScript estricto**, **Prisma + PostgreSQL**, **Zod**, **Wompi (Colombia)** y **Vitest**, siguiendo la metodología **Spec-Driven Development (SDD)** con **Claude Code**.
 
 ---
 
@@ -13,7 +13,7 @@ Plataforma Full-Stack para la venta y gestión de pases y recursos digitales, co
 | **Estilos** | Tailwind CSS `4` |
 | **Base de datos y ORM** | PostgreSQL + Prisma `6` (cliente generado en `src/generated/prisma`) |
 | **Validación** | Zod `4` |
-| **Pagos** | Stripe (`stripe` SDK) |
+| **Pagos** | Wompi Colombia (`COP`, Web Checkout + webhooks con firma SHA-256 nativa) |
 | **Testing** | Vitest `5` (pruebas unitarias y de integración 100% herméticas) |
 | **Calidad** | ESLint `10` (`eslint-config-next`) |
 
@@ -48,7 +48,7 @@ Separación de responsabilidades estilo **MVC adaptado a Next.js App Router**:
   - Comando local idempotente para promover el primer `ADMIN` (`npm run promote-admin`).
   - API de gestión de productos protegida por rol `ADMIN` y consulta de órdenes con aislamiento estricto por usuario (anti-IDOR).
   - Suite de **197 tests herméticos** en Vitest, `eslint` y `next build` en verde.
-- [ ] **Spec 002 — Pagos con Stripe Checkout y webhooks idempotentes** *(en progreso)*
+- [ ] **Spec 002 — Pagos con Wompi (Web Checkout + webhooks idempotentes en COP)** *(en progreso)*
 - [ ] **Spec 003 — Interfaz web (Catálogo, Auth, Mis compras / Admin) y borrado lógico (soft-delete)** *(planificada)*
 
 ---
@@ -85,7 +85,7 @@ DATABASE_URL="postgresql://usuario:clave@localhost:5432/passvault"
 AUTH_SECRET="cadena-aleatoria-de-al-menos-32-caracteres"
 ```
 
-*(Para la Spec 002 se añadirán `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET` en modo test.)*
+*(Para la Spec 002 se añadirán `WOMPI_PUBLIC_KEY`, `WOMPI_INTEGRITY_SECRET` y `WOMPI_EVENTS_SECRET` en modo Sandbox.)*
 
 ### 3. Aplicar migraciones y generar cliente Prisma
 
@@ -113,4 +113,4 @@ El proyecto se desarrolla con **Spec-Driven Development** (especificaciones en f
 
 - Roles definidos en `.claude/agents/`: `planner`, `implementer` y `reviewer` (solo lectura).
 - Flujo orquestado por `.claude/skills/coordinator/SKILL.md` con puertas de aprobación humana y cierre mínimo con evidencia.
-- Revisión enfocada en **zonas críticas**: autenticación y permisos, pagos/Stripe, migraciones/borrados en base de datos y manejo de variables de entorno.
+- Revisión enfocada en **zonas críticas**: autenticación y permisos, pagos/Wompi, migraciones/borrados en base de datos y manejo de variables de entorno.

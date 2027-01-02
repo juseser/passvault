@@ -41,19 +41,19 @@ mi aprobación».
    comprueba contratos, desviaciones y cierre de `spec.md`, `tasks.md` y `MEMORY.md`.
 3. **Auditoría de lo que las pruebas en pantalla no ven:**
    - **Seguridad y permisos:** rutas/endpoints sin validación de sesión, auth o autorización;
-     acceso a recursos ajenos (IDOR); webhooks de Stripe sin verificación de firma;
-     inyecciones o exposición de datos ajenos.
+     acceso a recursos ajenos (IDOR); webhooks de Wompi sin verificación de checksum SHA-256
+     con `signature.properties` dinámicas; inyecciones o exposición de datos ajenos.
    - **Fugas de credenciales y entorno:** llaves/secretos hardcodeados, variables privadas
-     (`DATABASE_URL`, `AUTH_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`) filtradas
-     al cliente o impresas en logs.
+     (`DATABASE_URL`, `AUTH_SECRET`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET`)
+     filtradas al cliente o impresas en logs.
    - **Errores y condiciones de carrera:** errores tragados en silencio, falta de idempotencia
      en pagos/escrituras críticas, estados inconsistentes o race conditions.
    - **Datos y regresiones:** consultas Prisma/SQL costosas (N+1, sin límites/filtros en
      tablas crecientes), borrados físicos indebidos sobre productos con órdenes pagadas,
      migraciones destructivas o regresiones en módulos existentes.
 4. **Zonas críticas tocadas (para revisión humana de 3 min):**
-   Revisa si el diff tocó alguna de estas zonas: pagos/Stripe (`src/app/api/checkout/**`,
-   `src/app/api/webhooks/**`, `src/lib/stripe*`), auth/permisos (`src/app/api/auth/**`,
+   Revisa si el diff tocó alguna de estas zonas: pagos/Wompi (`src/app/api/checkout/**`,
+   `src/app/api/webhooks/**`, `src/lib/wompi*`), auth/permisos (`src/app/api/auth/**`,
    `src/lib/auth*`), migraciones/borrados DB (`prisma/schema.prisma`, `prisma/migrations/**`,
    soft-delete) o entorno/secretos (`.env*`, `next.config.ts`).
    - Si tocó alguna, lista **archivo:líneas** y qué debe mirar el usuario en 2–3 minutos.

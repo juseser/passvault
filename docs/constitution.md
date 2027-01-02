@@ -6,16 +6,16 @@ Principios innegociables. Toda spec, plan y tarea debe cumplirlos.
    respuestas HTTP. Cambiarlos requiere spec aprobada y una comprobación de contrato
    (`src/app/api/**` + tests en Vitest).
 2. **Tests herméticos:** `npx vitest run` debe pasar sin red y sin tocar servicios reales.
-   Stripe y la base de datos se prueban con fixtures/mocks herméticos o una DB de test aislada.
-3. **Integraciones como borde:** Stripe (Checkout y webhooks) y PostgreSQL (Prisma). La lógica
-   pura se prueba con fixtures; ninguna prueba automática debe escribir en servicios reales ni
-   efectuar cobros reales.
+   Wompi y la base de datos se prueban con fixtures/mocks herméticos o una DB de test aislada.
+3. **Integraciones como borde:** Wompi Colombia (Web Checkout y webhooks) y PostgreSQL
+   (Prisma). La lógica pura se prueba con fixtures; ninguna prueba automática debe escribir en
+   servicios reales ni efectuar cobros reales.
 4. **Datos:** PostgreSQL mediante Prisma 6 (`prisma/schema.prisma`, cliente en
    `src/generated/prisma`). Las migraciones se generan con `npx prisma migrate dev` y no se
    editan a mano. Productos con órdenes pagadas nunca se borran físicamente (soft-delete).
-5. **Secretos:** `.env*` (`DATABASE_URL`, `AUTH_SECRET`, `STRIPE_SECRET_KEY`,
-   `STRIPE_WEBHOOK_SECRET`). No se leen valores, no se imprimen en logs, no se exponen al
-   cliente ni se commitean.
+5. **Secretos:** `.env*` (`DATABASE_URL`, `AUTH_SECRET`, `WOMPI_PUBLIC_KEY`,
+   `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET`). No se leen valores, no se imprimen en
+   logs, no se exponen secretos privados al cliente ni se commitean.
 6. **Separación:** MVC adaptado a App Router (`src/lib/` = Model/dominio, `src/app/api/` =
    Controller con Zod, `src/app/**/page.tsx` + `src/components/` = View).
 7. **Idioma:** código, tipos, rutas y esquema de BD en inglés (`en`); UI, mensajes de usuario,

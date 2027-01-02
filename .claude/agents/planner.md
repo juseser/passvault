@@ -35,7 +35,7 @@ Reglas:
   archivos ni código.
 - `plan.md`: contexto real, modelo de datos, contratos, archivos y responsabilidades,
   decisiones con alternativa descartada, estrategia de tests, riesgos (incluyendo zonas
-  críticas afectadas: pagos/Stripe, auth/permisos, migraciones/borrados DB y `.env*`),
+  críticas afectadas: pagos/Wompi, auth/permisos, migraciones/borrados DB y `.env*`),
   `## Desviaciones` y cobertura RF ↔ comprobación.
 - `tasks.md`: tareas ordenadas y estrictas. Una tarea por sesión de implementación. Cada una
   indica RF, alcance y «hecho cuando», con salida literal de tests.

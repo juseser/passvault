@@ -66,11 +66,11 @@ marcar la tarea y parar.
 ## Validación y auditoría de puntos ciegos
 
 Recorre RF por RF, ejecuta las comprobaciones, revisa contratos y desviaciones, y audita:
-- Seguridad/auth/permisos y verificación de firmas en webhooks de Stripe.
+- Seguridad/auth/permisos y verificación de checksum SHA-256 en webhooks de Wompi.
 - Fugas de credenciales o variables privadas al cliente/logs.
 - Manejo de errores, condiciones de carrera e idempotencia.
 - Consultas Prisma/SQL lentas (N+1) y regresiones en módulos existentes.
-- Zonas críticas tocadas (pagos/Stripe, auth/permisos, migraciones/borrados DB, `.env*`) con
+- Zonas críticas tocadas (pagos/Wompi, auth/permisos, migraciones/borrados DB, `.env*`) con
   `archivo:líneas` para revisión rápida.
 
 Empieza con `VEREDICTO: APROBADO` o `VEREDICTO: CAMBIOS NECESARIOS`. Un test omitido no es

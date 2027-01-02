@@ -58,7 +58,7 @@ en la herramienta externa: eso lo hace el usuario.
    - **Evidencia automática:** resultado literal (verde/rojo) de `npx vitest run`,
      `npm run lint` y `npm run build`.
    - **Auditoría (`reviewer`):** veredicto y resumen de seguridad/fugas/errores/regresiones.
-   - **Zonas críticas tocadas:** `ninguna` o lista exacta de `archivo:líneas` en pagos/Stripe,
+   - **Zonas críticas tocadas:** `ninguna` o lista exacta de `archivo:líneas` en pagos/Wompi,
      auth/permisos, migraciones/borrados DB o `.env*` para revisión rápida de 3 minutos.
    - **Qué probar en pantalla:** 1–2 comprobaciones funcionales clave (camino feliz + borde).
 
